@@ -56,5 +56,6 @@ Tempo** (traces + service graph) and **Prometheus + Grafana** (metrics).
 
 ## Tech at a glance
 
-Go 1.26 · Python 3 (FastAPI) · Redpanda · Debezium · OpenSearch · Qdrant · Redis · Claude
-(Anthropic) · OpenTelemetry · Tempo · Prometheus · Grafana · Docker Compose · Helm.
+Go 1.26 · Python 3 (FastAPI) · Redpanda · Debezium · OpenSearch · Qdrant · Redis ·
+LiteLLM (Gemini / OpenAI / Anthropic / Ollama) · TEI · OpenTelemetry · Tempo · Prometheus ·
+Grafana · Docker Compose · Helm (K3s).

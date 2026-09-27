@@ -3,7 +3,7 @@
 ## Measured (single-node, CPU, real models)
 
 From a local docker-compose run with `all-mpnet-base-v2` embeddings + a
-`ms-marco-MiniLM-L-6-v2` cross-encoder (CPU) and Gemini for generation/judge:
+`ms-marco-MiniLM-L-6-v2` cross-encoder (CPU) and an LLM (Gemini via LiteLLM) for generation/judge:
 
 | Metric | Value | Note |
 |---|---|---|
@@ -15,7 +15,7 @@ From a local docker-compose run with `all-mpnet-base-v2` embeddings + a
 | End-to-end `/search` p50 / p99 | **2.5 s / 3.3 s** | rerank-bound |
 | Freshness p99 (urgent) @ 100 writes/s | **~57 s** | embedding-backlog; drains to 0 at rest |
 | Semantic quality (paraphrase vs unrelated cosine) | **0.90 vs 0.03** | mpnet |
-| RAG faithfulness (Gemini LLM judge, grounded answer) | **1.0** | |
+| RAG faithfulness (LLM judge, grounded answer) | **1.0** | Gemini + Ollama both verified |
 
 **The honest bottleneck:** with real models on **CPU** the system is **inference-bound**,
 not pipeline-bound. Query embedding (~1 s) and the cross-encoder rerank (~4.9 s) dominate;

@@ -13,7 +13,7 @@
 | 5.5 | RAG (Level 2) + source-attributed citations | cited + faithful answers | ✅ |
 | 6 | Zero-downtime reindex | live model swap | ✅ (design + alias-swap) |
 | 7 | Freshness SLO + observability | dashboards + traces + service graph | ✅ |
-| 8 | Helm + HPA + load test | autoscale demo @100 QPS | 🟡 partial |
+| 8 | Helm + HPA + load test | autoscale demo @100 QPS | ✅ chart + CPU HPAs (lag-HPA follow-up) |
 
 ### Post-v1 hardening (done)
 
@@ -23,19 +23,22 @@
 - LLM/lexical faithfulness modes.
 - Distributed tracing (Go+Python) + Tempo service graph.
 - Concurrent BM25+vector retrieval; per-request deadline; bulk-lane idle-flush fix.
+- **Real numbers measured** (real mpnet embeddings + cross-encoder, CPU): see [[Capacity-and-NFRs]].
+- **LiteLLM** provider — one interface over all LLM vendors; removed per-vendor clients.
+- **Ollama** — fully-local, keyless LLM (verified end-to-end).
+- **TEI** — swappable high-throughput inference backend (amd64/GPU).
+- **Helm chart** for K3s/Kubernetes (`deploy/helm/`) with HPAs + optional-component toggles.
 
 ## Next up (recommended order)
 
-1. **Capture real numbers.** Run `make eval` + a load test; record rerank nDCG@10 lift,
-   urgent-tier freshness p99 @ target QPS, search p99. Highest credibility-per-hour.
-2. **Prove semantic + LLM-judge for real.** Build the ML service with `EMBED_BACKEND=auto`
-   (real embeddings) for true paraphrase cache hits; run one `FAITHFULNESS_MODE=llm` pass
-   with a key.
-3. **Add the S3 source.** Makes "multi-source" literal (currently Postgres-only): S3 event
+1. **Add the S3 source.** Makes "multi-source" literal (currently Postgres-only): S3 event
    → parse (PDF/HTML→text) → **chunk** → canonical docs. Requires the chunking lifecycle
    (see below).
-4. **Rate limiting on `/ask`** — bound LLM cost/DoS.
-5. **Helm + HPA** finish (indexer on lag, ML on CPU, query on latency); autoscale demo.
+2. **Rate limiting on `/ask`** — bound LLM cost/DoS.
+3. **Lag-based HPA** for the indexer (custom/external metric) — the chart ships CPU-based
+   HPAs today; consumer-group lag is the more accurate signal.
+4. **Real embeddings on GPU / TEI** to meet the latency+freshness SLOs (the measured
+   bottleneck is CPU inference — see [[Capacity-and-NFRs]]).
 
 ## Known gaps / to design
 

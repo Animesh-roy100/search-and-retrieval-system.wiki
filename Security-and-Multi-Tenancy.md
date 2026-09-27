@@ -44,9 +44,10 @@ real deployment slots a JWT/OIDC middleware that derives `tenant_id` from verifi
 
 ## Secrets
 
-`ANTHROPIC_API_KEY` and any store credentials come from the environment (Docker/K8s
-secrets in real deployments); nothing is baked into images. The distroless Go images run as
-non-root.
+LLM provider keys (read by the LiteLLM container, not the app) and any store credentials
+come from the environment (Docker/K8s secrets in real deployments — the Helm chart uses a
+`llm-keys` Secret); nothing is baked into images. Use Ollama for a fully-local, keyless
+deployment. The distroless Go images run as non-root.
 
 ## Data handling notes (roadmap)
 

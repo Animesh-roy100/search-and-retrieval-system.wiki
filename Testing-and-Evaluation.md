@@ -61,11 +61,11 @@ Output is an ablation table intended to be **CI-gated** (regressions fail the bu
 ## Measured numbers (real models, single-node CPU)
 
 See [[Capacity-and-NFRs]] for the full table. Highlights from a local run with
-`all-mpnet-base-v2` + `ms-marco-MiniLM-L-6-v2` (CPU) and Gemini:
+`all-mpnet-base-v2` + `ms-marco-MiniLM-L-6-v2` (CPU) and an LLM via LiteLLM:
 
 - **Embedding quality:** paraphrase cosine **0.90** vs unrelated **0.03**; semantic cache
   cross-paraphrase **hit @ 0.91** (threshold 0.88), unrelated → miss.
-- **RAG:** Gemini `gemini-3.8-flash` grounded answer, cited, **LLM-judged faithfulness 1.0**.
+- **RAG:** grounded, cited answer with **LLM-judged faithfulness 1.0** (verified via Gemini and via local Ollama through LiteLLM).
 - **Latency:** BM25 p99 72 ms, vector 25 ms, embed ~1.0 s, cross-encoder rerank ~4.9 s;
   end-to-end `/search` p50 2.5 s / p99 3.3 s (rerank-bound on CPU).
 - **Throughput:** sustained 101 writes/s; at that rate CPU embedding backlogs and urgent

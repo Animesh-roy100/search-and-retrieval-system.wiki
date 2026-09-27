@@ -77,7 +77,8 @@ the requirement.
    ([[Architecture-Decision-Records|ADR]] discussion) — fewer moving parts, at the cost of
    two specialized engines.
 3. **LiteLLM** for LLM provider abstraction — one interface for all providers instead of a
-   hand-written provider per vendor (a genuine "offload," like TEI).
+   hand-written provider per vendor. **✅ Adopted** — this project now uses LiteLLM (with a
+   local Ollama option) and removed its per-vendor clients.
 4. **Connector framework + document-level ACL sync** — the reference model if this project
    ever grows breadth.
 

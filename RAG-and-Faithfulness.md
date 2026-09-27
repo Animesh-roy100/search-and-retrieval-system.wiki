@@ -24,8 +24,12 @@ USER:   Sources:
   selects the most query-relevant source sentences verbatim with citations. Faithful by
   construction; lets the full RAG path (prompt → answer → citations → faithfulness) run and
   be tested with **no API key**.
-- **`anthropic`** — real Claude generation (`LLM_PROVIDER=anthropic` + `ANTHROPIC_API_KEY`).
-  Model routing: `claude-haiku-4-5` for simple, `claude-opus-4-8` for complex synthesis.
+- **`litellm`** — a real model via the **LiteLLM proxy** (one OpenAI-compatible interface
+  over every provider): OpenAI, Anthropic, Gemini, and **fully-local Ollama** (keyless,
+  no quotas). Set `LLM_PROVIDER=litellm` + `LLM_MODEL=<name from deploy/litellm/config.yaml>`
+  (e.g. `local` for Ollama, `gemini-flash` for Gemini). Adding a provider/model is a config
+  edit — no code change. (The earlier hand-written per-vendor providers were removed once
+  LiteLLM subsumed them.)
 
 Citations map `[doc_N]` markers back to `{doc_id, source, score}` — provenance travels
 through to the client.
@@ -41,9 +45,9 @@ strategies behind one `ScoreFaithfulness` entry point:
 | `llm` | the provider's `JudgeFaithfulness` asks the LLM to score grounding, returning `{score, unsupported[]}` | understands paraphrase/entailment; correct for a **generative** answer. **Falls back to lexical on any error.** |
 
 > Why two modes: the lexical check under-scores a paraphrasing LLM answer (low token
-> overlap ≠ unfaithful). The LLM judge fixes that but costs a call and needs a key — hence
-> it's opt-in with a safe fallback. The dispatcher + fallback is unit-tested; the live judge
-> needs `LLM_PROVIDER=anthropic` + a key.
+> overlap ≠ unfaithful). The LLM judge fixes that but costs an extra call — hence it's
+> opt-in with a safe fallback. The dispatcher + fallback is unit-tested; the live judge
+> needs a real model (`LLM_PROVIDER=litellm`, e.g. Ollama `local` for a keyless run).
 
 ## Response
 

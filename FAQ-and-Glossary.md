@@ -16,8 +16,9 @@ alongside — don't replace the lexical retriever.
 
 **Do I need API keys to run it?**
 No. Embeddings/rerank default to deterministic backends and RAG defaults to a self-contained
-extractive provider. Set `LLM_PROVIDER=anthropic` + `ANTHROPIC_API_KEY` for real generation
-and the LLM faithfulness judge.
+extractive provider. For a real LLM, use **LiteLLM** — either **Ollama** (fully local, no
+key, no quotas) or a cloud key (Gemini/OpenAI/Anthropic): `LLM_PROVIDER=litellm` +
+`LLM_MODEL=<local|gemini-flash|...>`.
 
 **How is "near real-time" measured?**
 `doc_freshness_lag_seconds{source,tier}` = `now − commit_ts` at index time. Urgent-tier

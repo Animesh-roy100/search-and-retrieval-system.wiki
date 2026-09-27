@@ -58,8 +58,24 @@ Python harness over a golden set (queries + relevance labels):
 
 Output is an ablation table intended to be **CI-gated** (regressions fail the build).
 
-## What to capture for a portfolio / interview
+## Measured numbers (real models, single-node CPU)
 
-Run `make eval` + a load test and record real numbers: rerank nDCG@10 lift (before→after),
-urgent-tier freshness p99 at target QPS, search p99. Numbers turn "I built plumbing" into
-"I built and measured a system."
+See [[Capacity-and-NFRs]] for the full table. Highlights from a local run with
+`all-mpnet-base-v2` + `ms-marco-MiniLM-L-6-v2` (CPU) and Gemini:
+
+- **Embedding quality:** paraphrase cosine **0.90** vs unrelated **0.03**; semantic cache
+  cross-paraphrase **hit @ 0.91** (threshold 0.88), unrelated → miss.
+- **RAG:** Gemini `gemini-3.8-flash` grounded answer, cited, **LLM-judged faithfulness 1.0**.
+- **Latency:** BM25 p99 72 ms, vector 25 ms, embed ~1.0 s, cross-encoder rerank ~4.9 s;
+  end-to-end `/search` p50 2.5 s / p99 3.3 s (rerank-bound on CPU).
+- **Throughput:** sustained 101 writes/s; at that rate CPU embedding backlogs and urgent
+  freshness p99 rises to ~57 s (drains to 0 at rest) — the inference-bound bottleneck.
+
+**Ablation caveat:** on the bundled 8-query golden set the small, uniform corpus lets
+**BM25 already reach nDCG@10 = 1.0**, so there's no headroom to show a rerank lift. A
+meaningful ablation needs a larger labeled corpus (e.g. a BEIR slice); the harness +
+metrics are ready for it.
+
+The takeaway an interviewer wants: the pipeline is fast and correct; the limit is model
+inference on CPU, and the mitigations (GPU, replica scaling, batch, smaller reranker) are
+identified and quantified — "I built *and measured* a system."

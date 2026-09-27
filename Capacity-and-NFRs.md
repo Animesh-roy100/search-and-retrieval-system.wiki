@@ -1,5 +1,31 @@
 # Capacity & Non-Functional Requirements
 
+## Measured (single-node, CPU, real models)
+
+From a local docker-compose run with `all-mpnet-base-v2` embeddings + a
+`ms-marco-MiniLM-L-6-v2` cross-encoder (CPU) and Gemini for generation/judge:
+
+| Metric | Value | Note |
+|---|---|---|
+| Sustained ingest | **101 writes/s** for 2m (12,350 writes) | pipeline keeps up; work queues at the embedder |
+| BM25 stage p99 | **72 ms** | plumbing is fast |
+| Vector (Qdrant) stage p99 | **25 ms** | |
+| Query-embed stage p99 | **~1.0 s** | CPU mpnet |
+| Cross-encoder rerank p99 (top-50) | **~4.9 s** | dominates search latency |
+| End-to-end `/search` p50 / p99 | **2.5 s / 3.3 s** | rerank-bound |
+| Freshness p99 (urgent) @ 100 writes/s | **~57 s** | embedding-backlog; drains to 0 at rest |
+| Semantic quality (paraphrase vs unrelated cosine) | **0.90 vs 0.03** | mpnet |
+| RAG faithfulness (Gemini LLM judge, grounded answer) | **1.0** | |
+
+**The honest bottleneck:** with real models on **CPU** the system is **inference-bound**,
+not pipeline-bound. Query embedding (~1 s) and the cross-encoder rerank (~4.9 s) dominate;
+at 100 writes/s the CPU embedder can't keep pace, an indexing backlog forms (consumer lag
+peaked ~4.4k) and urgent freshness degrades to ~57 s, then drains to 0 once load stops.
+With the deterministic backends (sub-ms), the same 100 writes/s holds urgent freshness p99
+in the low seconds and `/search` under a second. Mitigations: GPU inference, more indexer
+replicas (partition-parallel), larger embed batches, rerank fewer candidates / smaller
+model, async faithfulness — exactly the levers in the bottleneck analysis below.
+
 ## NFR targets
 
 | NFR | Target | How measured |

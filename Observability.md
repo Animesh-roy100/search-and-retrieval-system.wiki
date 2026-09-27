@@ -39,6 +39,20 @@ is unset (so the stack runs fine without a backend).
 The Python ML service uses FastAPI OTel instrumentation to extract the inbound
 `traceparent`, so its spans nest under the caller's trace.
 
+## Dashboard & traces (screenshots)
+
+![Retrieval + RAG — Freshness & Quality dashboard](https://raw.githubusercontent.com/Animesh-roy100/search-and-retrieval-system/main/docs/img/grafana-freshness-quality.png)
+
+Freshness-lag p99 (urgent) climbs to ~1 min under a 100 writes/s burst then recovers
+(CPU embedding backlog); search-stage latency is dominated by `rerank` (~5s) while
+bm25/vector/embed hug the floor; RAG faithfulness (avg) = 1; DLQ events = none.
+
+![Tempo service graph and span metrics](https://raw.githubusercontent.com/Animesh-roy100/search-and-retrieval-system/main/docs/img/grafana-service-graph.png)
+
+The node graph shows the distributed-trace mesh: `user → query → mlservice` (read) and
+`indexer → mlservice` (write) converging on the Python ML service. Span metrics:
+`POST /rerank` p90 ~2.97s, `POST /embed` ~484ms — inference (rerank) is the bottleneck.
+
 ## Service graph (topology from traces)
 
 Tempo's metrics-generator derives `traces_service_graph_*` from spans and remote-writes

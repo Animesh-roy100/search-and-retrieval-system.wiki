@@ -8,6 +8,7 @@
 - [[Low-Level-Design]]
 - [[Architecture-Decision-Records]]
 - [[Capacity-and-NFRs]]
+- [[Prior-Art-Onyx]]
 
 **Deep dives**
 - [[Data-Model-and-Contracts]]

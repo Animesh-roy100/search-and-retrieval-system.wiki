@@ -64,3 +64,9 @@ DoorDash's in-house Lucene search (indexer/searcher/broker split, dual-tier inde
 Query Understanding & Planning). This system adopts read/write isolation and priority
 tiers, and adds **semantic vectors + RAG** with **near-real-time** freshness (no 6h batch).
 See [[High-Level-Design]] §11.
+
+**[[Prior-Art-Onyx|Onyx (ex-Danswer)]]** is the closest open-source project by goal — a
+full RAG-over-connectors product. It's pull/polling + breadth + product-complete, where
+this project is push/CDC + freshness + observability. See [[Prior-Art-Onyx]] for a full
+diff and the lessons worth borrowing (split indexing/query model servers, engine-native
+hybrid, LiteLLM).

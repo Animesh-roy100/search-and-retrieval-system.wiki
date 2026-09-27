@@ -51,6 +51,7 @@ Tempo** (traces + service graph) and **Prometheus + Grafana** (metrics).
 | Capacity & NFRs | [[Capacity-and-NFRs]] |
 | Where it's going | [[Roadmap-and-Project-Plan]] |
 | Why decisions were made | [[Architecture-Decision-Records]] |
+| How it compares to Onyx | [[Prior-Art-Onyx]] |
 | Quick answers / terms | [[FAQ-and-Glossary]] |
 
 ## Tech at a glance
